@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './authentication.css'
 import Brand from '../components/Brand'
-import { api, setToken } from '../lib/api'
+import { api, setToken, SLOW_REQUEST_MS } from '../lib/api'
 
 const COPY = {
   signin: { eyebrow: 'WELCOME TO MEETLY', title: 'Welcome back.', text: 'Sign in to continue to your meeting workspace.', submit: 'Sign in' },
@@ -30,6 +30,14 @@ export default function Authentication({ initialMode = 'signin', resetToken = ''
   const [form, setForm] = useState({ name: '', email: '', username: '', password: '', account: '', confirm: '' })
   const [status, setStatus] = useState({ type: '', message: '' })
   const [loading, setLoading] = useState(false)
+  // The server may be asleep (free hosting); say so instead of leaving the button stuck on "Please wait".
+  const [slow, setSlow] = useState(false)
+
+  useEffect(() => {
+    if (!loading) return setSlow(false)
+    const timer = window.setTimeout(() => setSlow(true), SLOW_REQUEST_MS)
+    return () => window.clearTimeout(timer)
+  }, [loading])
 
   const updateField = (event) => setForm({ ...form, [event.target.name]: event.target.value })
   const changeMode = (nextMode) => {
@@ -107,12 +115,13 @@ export default function Authentication({ initialMode = 'signin', resetToken = ''
         {mode === 'reset-password' && <label><span className="field-label">Confirm new password <Req /></span><PasswordInput name="confirm" value={form.confirm} onChange={updateField} placeholder="Type it again" autoComplete="new-password" minLength={8} required /></label>}
         {mode === 'signin' && <button className="forgot-link" type="button" onClick={() => changeMode('forgot-password')}>Forgot password?</button>}
         {status.message && <p className={`auth-status ${status.type}`} role="status">{status.message}</p>}
-        <button className="auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait...' : copy.submit}<span>→</span></button>
+        <button className="auth-submit" type="submit" disabled={loading}>{loading ? (slow ? 'Waking up the server…' : 'Please wait…') : copy.submit}<span>→</span></button>
+        {slow && <p className="auth-hint" role="status">The Meetly server sleeps when nobody is using it. It can take up to a minute to wake up.</p>}
       </form>
       {mode === 'forgot-password' && <p className="auth-note">Older accounts may not have an email yet. Sign in and add one from your workspace so you can recover it later.</p>}
       {!isRecovery && <p className="auth-switch">{mode === 'signup' ? 'Already have an account?' : 'New to Meetly?'} <button type="button" onClick={() => changeMode(mode === 'signup' ? 'signin' : 'signup')}>{mode === 'signup' ? 'Sign in' : 'Create an account'}</button></p>}
       {isRecovery && <button className="back-link" type="button" onClick={() => changeMode('signin')}>← Back to sign in</button>}
     </section>
-    <p className="auth-footer">By continuing, you agree to Meetly's Terms and Privacy Policy.</p>
+    <p className="auth-footer">By continuing, you agree to Meetly’s <a href="/privacy">Privacy Policy</a>.</p>
   </main>
 }

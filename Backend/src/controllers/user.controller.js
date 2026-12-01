@@ -153,6 +153,8 @@ const updateEmail = async (req, res) => {
 
 const logout = async (req, res) => {
     await Session.deleteOne({_id: req.session._id});
+    // Any tab still in a meeting with this session is taken out of it now, not when it next reconnects.
+    req.app.get("io")?.endSession(req.session._id.toString());
     return res.status(httpStatus.OK).json({message: "Signed out"});
 };
 

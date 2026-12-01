@@ -29,7 +29,12 @@ export default function DotsBoard({ board, selfId, onMove }) {
     if (owner !== null) {
       return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} stroke={PLAYER_COLORS[owner]} strokeWidth={isLast(kind, r, c) ? 7 : 5} strokeLinecap="round" />
     }
-    return <g key={key} className={`dot-slot${myTurn ? ' open' : ''}`} onClick={myTurn ? () => onMove({ kind, r, c }) : undefined}>
+    const play = () => onMove({ kind, r, c })
+    // Open lines are focusable buttons, so the board can be played with Tab and Enter too.
+    return <g key={key} className={`dot-slot${myTurn ? ' open' : ''}`} onClick={myTurn ? play : undefined}
+      role="button" tabIndex={myTurn ? 0 : -1} aria-disabled={!myTurn}
+      aria-label={kind === 'h' ? `Line in row ${r + 1}, between dots ${c + 1} and ${c + 2}` : `Line in column ${c + 1}, between dots ${r + 1} and ${r + 2}`}
+      onKeyDown={myTurn ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); play() } } : undefined}>
       <line x1={x1} y1={y1} x2={x2} y2={y2} className="dot-ghost" />
       {/* A fat invisible line makes the target easy to hit on a phone. */}
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth="22" />
@@ -41,7 +46,7 @@ export default function DotsBoard({ board, selfId, onMove }) {
   for (let r = 0; r < n; r += 1) for (let c = 0; c <= n; c += 1) lines.push(line('v', r, c, board.v[r * (n + 1) + c]))
 
   return <div className="dots">
-    <div className="board-fit"><svg viewBox={`0 0 ${size} ${size}`} className="dots-board" role="img" aria-label="Dots and houses board">
+    <div className="board-fit"><svg viewBox={`0 0 ${size} ${size}`} className="dots-board" role="group" aria-label="Dots and houses board">
       {board.boxes.map((owner, i) => owner !== null && <House key={i} x={PAD + (i % n) * GAP} y={PAD + Math.floor(i / n) * GAP} color={PLAYER_COLORS[owner]} />)}
       {lines}
       {Array.from({ length: board.dots * board.dots }, (_, i) => <circle key={i} cx={PAD + (i % board.dots) * GAP} cy={PAD + Math.floor(i / board.dots) * GAP} r="5" className="dot" />)}

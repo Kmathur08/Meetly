@@ -7,6 +7,9 @@ import {createRoomRegistry} from "./rooms.js";
 import {createScoreboard} from "./scoreboard.js";
 
 const MAX_CHAT_LENGTH = 500;
+// A dropped connection (a Wi-Fi blip, a phone switching networks) gets this long to come back
+// before the person is taken out of the room. The video itself is peer to peer and keeps flowing.
+const RECONNECT_GRACE_MS = 30000;
 
 // Allows at most `limit` calls per `windowMs` for one connection.
 const createLimiter = (limit, windowMs) => {
@@ -29,14 +32,24 @@ const connectToSocket = (server) => {
             origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
             methods: ["GET", "POST"]
         },
-        maxHttpBufferSize: 64 * 1024
+        maxHttpBufferSize: 64 * 1024,
+        // A client that reconnects within the grace period gets the same socket id, rooms and any
+        // events it missed, so the call carries on instead of everyone renegotiating from scratch.
+        connectionStateRecovery: {maxDisconnectionDuration: RECONNECT_GRACE_MS, skipMiddlewares: false}
     });
+    // Sockets that dropped and may still come back, so their room seat is held for them.
+    const pendingLeaves = new Map();
+    // A socket that dropped is gone from io.sockets, so remember whose it was.
+    const pendingUsers = new Map();
+    // Dropped sockets whose seat another tab took over while they were away.
+    const replacedWhileAway = new Set();
     const rooms = createRoomRegistry();
     const scores = createScoreboard();
     const games = createGameRegistry({onResult: scores.record});
 
     // Account ids of the people in a room (members are tracked by connection).
-    const userIdOf = (socketId) => io.sockets.sockets.get(socketId)?.data.user?.id;
+    // Someone who dropped and may come back still counts as here.
+    const userIdOf = (socketId) => io.sockets.sockets.get(socketId)?.data.user?.id ?? pendingUsers.get(socketId);
     const presentUsers = (roomCode) => rooms.peersOf(roomCode).map((member) => userIdOf(member.id)).filter(Boolean);
     const scoreView = (roomCode, socketId) => scores.view(roomCode, userIdOf(socketId), presentUsers(roomCode));
 
@@ -57,6 +70,7 @@ const connectToSocket = (server) => {
             const session = await findSession(socket.handshake.auth?.token);
             if(!session) return next(new Error("unauthorized"));
             socket.data.user = {id: session.user._id.toString(), name: session.user.name};
+            socket.data.sessionId = session._id.toString();
             next();
         } catch {
             next(new Error("unauthorized"));
@@ -79,7 +93,35 @@ const connectToSocket = (server) => {
         else broadcastScores(left.roomCode);
     };
 
+    const userIdOfPending = (socketId) => pendingUsers.get(socketId);
+    const leaveById = (socketId) => {
+        const userId = pendingUsers.get(socketId);
+        pendingUsers.delete(socketId);
+        const left = rooms.leave(socketId);
+        if(!left) return;
+        io.to(left.roomCode).emit("peer-left", socketId);
+        if(left.empty) {
+            games.remove(left.roomCode);
+            scores.remove(left.roomCode);
+            return;
+        }
+        scores.memberLeft(left.roomCode, userId, presentUsers(left.roomCode));
+        if(games.memberLeft(left.roomCode, socketId)) broadcastGame(left.roomCode);
+        else broadcastScores(left.roomCode);
+    };
+
     io.on("connection", (socket) => {
+        // Back within the grace period: keep the seat and carry on where we left off.
+        if(socket.recovered && pendingLeaves.has(socket.id)) {
+            clearTimeout(pendingLeaves.get(socket.id));
+            pendingLeaves.delete(socket.id);
+            pendingUsers.delete(socket.id);
+        } else if(socket.recovered && replacedWhileAway.delete(socket.id)) {
+            socket.emit("replaced");
+        } else if(socket.recovered) {
+            // The seat was given up while we were away (the grace period ran out): join again.
+            socket.emit("rejoin");
+        }
         const reply = (ack, payload) => typeof ack === "function" && ack(payload);
         const chatAllowed = createLimiter(10, 10000);
         const gameAllowed = createLimiter(30, 5000);
@@ -90,6 +132,24 @@ const connectToSocket = (server) => {
 
             // Switching rooms on the same connection must tell the old room we left.
             leaveCurrentRoom(socket);
+
+            // One seat per account per room: a second tab or device takes over from the first, so the
+            // same person never appears twice (or wins twice on the scoreboard).
+            for(const member of rooms.peersOf(roomCode)) {
+                const other = io.sockets.sockets.get(member.id);
+                if(other?.data.user?.id !== socket.data.user.id) continue;
+                leaveCurrentRoom(other);
+                other.emit("replaced");
+            }
+            for(const [socketId, timer] of pendingLeaves) {
+                if(rooms.roomOf(socketId) !== roomCode || userIdOfPending(socketId) !== socket.data.user.id) continue;
+                clearTimeout(timer);
+                pendingLeaves.delete(socketId);
+                leaveById(socketId);
+                replacedWhileAway.add(socketId);
+                // Forget it once it can no longer come back.
+                setTimeout(() => replacedWhileAway.delete(socketId), RECONNECT_GRACE_MS).unref?.();
+            }
 
             const participant = {id: socket.id, name: socket.data.user.name};
             const result = rooms.join(roomCode, participant);
@@ -152,15 +212,41 @@ const connectToSocket = (server) => {
         onGameAction("game-leave", (roomCode) => games.leave(roomCode, socket.id));
         onGameAction("game-start", (roomCode) => games.start(roomCode, socket.id));
         onGameAction("game-move", (roomCode, move) => games.move(roomCode, socket.id, move));
-        onGameAction("game-close", (roomCode) => games.close(roomCode, socket.id));
+        onGameAction("game-close", (roomCode) => {
+            const before = games.view(roomCode, socket.id);
+            const result = games.close(roomCode, socket.id);
+            // Tell the others why their board vanished; closing a finished game needs no explanation.
+            if(result.ok && before?.phase !== "finished") socket.to(roomCode).emit("game-ended", {by: socket.data.user.name, name: before?.name});
+            return result;
+        });
         onGameAction("game-rematch", (roomCode) => games.rematch(roomCode, self()));
         // Ask for (true) or take back (false) a reset of the room's win tally; it resets once everyone here agrees.
         onGameAction("scores-reset", (roomCode, agree) => scores.vote(roomCode, socket.data.user.id, agree === true, presentUsers(roomCode)));
 
         socket.on("leave-room", () => leaveCurrentRoom(socket));
 
-        socket.on("disconnect", () => leaveCurrentRoom(socket));
+        socket.on("disconnect", (reason) => {
+            // Leaving on purpose, or signed out by the server: no point holding the seat.
+            if(reason === "client namespace disconnect" || reason === "server namespace disconnect" || !rooms.roomOf(socket.id)) {
+                leaveCurrentRoom(socket);
+                return;
+            }
+            pendingUsers.set(socket.id, socket.data.user.id);
+            pendingLeaves.set(socket.id, setTimeout(() => {
+                pendingLeaves.delete(socket.id);
+                leaveById(socket.id);
+            }, RECONNECT_GRACE_MS));
+        });
     });
+
+    // Signing out ends that session everywhere: every tab using it leaves its meeting at once.
+    io.endSession = (sessionId) => {
+        for(const socket of io.sockets.sockets.values()) {
+            if(socket.data.sessionId !== sessionId) continue;
+            socket.emit("signed-out");
+            socket.disconnect(true);
+        }
+    };
 
     return io;
 }

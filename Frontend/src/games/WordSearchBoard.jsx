@@ -13,6 +13,9 @@ export default function WordSearchBoard({ board, selfId, onMove }) {
   const [selection, setSelection] = useState(null)
   const [anchor, setAnchor] = useState(null)
   const [miss, setMiss] = useState(false)
+  // Keyboard play: one letter is focusable at a time and the arrow keys move between letters.
+  const [focus, setFocus] = useState([0, 0])
+  const gridRef = useRef(null)
   // The drag lives in a ref too: a quick swipe can end before React re-renders with the new selection.
   const drag = useRef(null)
   const playing = !board.finished && board.players.some((player) => player.id === selfId && !player.gone)
@@ -79,9 +82,37 @@ export default function WordSearchBoard({ board, selfId, onMove }) {
 
   const foundCount = board.words.filter((word) => word.foundBy).length
 
+  const size = board.grid.length
+  const MOVES = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
+  // Enter or Space marks the first letter, then the last: the same as tapping them.
+  const onKeyDown = (event) => {
+    if (!playing) return
+    const step = MOVES[event.key]
+    if (step) {
+      event.preventDefault()
+      const next = [Math.min(size - 1, Math.max(0, focus[0] + step[0])), Math.min(size - 1, Math.max(0, focus[1] + step[1]))]
+      setFocus(next)
+      gridRef.current?.querySelector(`[data-cell="${next[0]},${next[1]}"]`)?.focus()
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      if (!anchor) setAnchor(focus)
+      else if (same(anchor, focus)) setAnchor(null)
+      else {
+        setAnchor(null)
+        submit(anchor, focus)
+      }
+    } else if (event.key === 'Escape') {
+      setAnchor(null)
+    }
+  }
+
   return <div className="words">
     <p className="game-hint">Theme: <b>{board.theme}</b> · {foundCount} of {board.words.length} found{playing && ' · drag across a word, or tap its first and last letter'}</p>
     <div className="board-fit"><div
+      ref={gridRef}
+      role="group"
+      aria-label={`Word search grid, ${size} by ${size}. Use the arrow keys to move, and Enter on the first and last letter of a word.`}
+      onKeyDown={onKeyDown}
       className={`words-grid${miss ? ' miss' : ''}${playing ? ' active' : ''}`}
       style={{ '--size': board.grid.length }}
       onPointerDown={onPointerDown}
@@ -92,7 +123,11 @@ export default function WordSearchBoard({ board, selfId, onMove }) {
       {board.grid.map((row, r) => [...row].map((letter, c) => {
         const key = `${r},${c}`
         const color = foundColors.get(key)
-        return <span key={key} data-cell={key} className={`words-cell${previewCells.has(key) ? ' selecting' : ''}${color ? ' found' : ''}`} style={color ? { '--found': color } : undefined}>{letter}</span>
+        return <span key={key} data-cell={key}
+          tabIndex={playing && same(focus, [r, c]) ? 0 : -1}
+          aria-label={`${letter}, row ${r + 1}, column ${c + 1}`}
+          onFocus={() => setFocus([r, c])}
+          className={`words-cell${previewCells.has(key) ? ' selecting' : ''}${color ? ' found' : ''}`} style={color ? { '--found': color } : undefined}>{letter}</span>
       }))}
     </div></div>
     <ul className="words-list">

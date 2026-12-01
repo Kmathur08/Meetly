@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Brand from '../../components/Brand'
 import ChatPanel from '../../components/ChatPanel'
 import VideoTile from '../../components/VideoTile'
+import DevicePicker from '../../components/DevicePicker'
 import GamePanel from '../../games/GamePanel'
 
 // Line icons for the control bar (one consistent set instead of mixed text symbols).
@@ -14,6 +15,7 @@ const ICONS = {
   games: <><rect x="2" y="7" width="20" height="11" rx="5" /><path d="M7 10.5v4M5 12.5h4" /><circle cx="15.5" cy="11.5" r="1" /><circle cx="18" cy="14" r="1" /></>,
   chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" />,
   invite: <><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2" /><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2" /></>,
+  settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
   leave: <path d="M3 15.5c5.1-4.7 12.9-4.7 18 0l-2.4 2.7-3.7-1.6v-3a12 12 0 0 0-5.8 0v3l-3.7 1.6z" />,
 }
 const Icon = ({ name }) => <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>
@@ -23,6 +25,7 @@ export default function Room({ user, roomCode, media, meeting, screen, onLeave }
   const [panel, setPanel] = useState(null)
   const chatOpen = panel === 'chat'
   const gamesOpen = panel === 'games'
+  const settingsOpen = panel === 'settings'
   const togglePanel = (name) => setPanel((current) => (current === name ? null : name))
   const [notice, setNotice] = useState('')
   const [readCount, setReadCount] = useState(0)
@@ -70,6 +73,12 @@ export default function Room({ user, roomCode, media, meeting, screen, onLeave }
     }
   }, [gamePhase, game, selfId, amPlaying])
 
+  // The host ended a game early: say so, rather than letting the board just disappear.
+  const { gameEnded } = meeting
+  useEffect(() => {
+    if (gameEnded) setNotice(`${gameEnded.by} ended ${gameEnded.name || 'the game'}.`)
+  }, [gameEnded])
+
   // Announce arrivals and departures by name; the call itself updates silently.
   useEffect(() => {
     const previous = knownPeers.current
@@ -97,7 +106,7 @@ export default function Room({ user, roomCode, media, meeting, screen, onLeave }
     }
   }
 
-  return <main className={`meeting-room${gamesOpen ? ' games-open' : ''}`}>
+  return <main className={`meeting-room${gamesOpen ? ' games-open' : ''}${chatOpen ? ' chat-open' : ''}`}>
     {/* No header bar: just the logo and room code in the corner, so the call gets the whole screen. Leave is in the control bar. */}
     <header className="meeting-corner"><a className="brand" href="#home"><Brand /><span>Meetly</span></a><span className="room-label">{roomCode}</span></header>
     {meeting.status === 'reconnecting' && <div className="connection-banner" role="status">Connection lost. Reconnecting…</div>}
@@ -119,10 +128,16 @@ export default function Room({ user, roomCode, media, meeting, screen, onLeave }
       <button className={gamesOpen ? 'active-control' : ''} onClick={() => togglePanel('games')} aria-expanded={gamesOpen}><Icon name="games" /><span>Games</span>{(gameInvite || resetAsk) && !gamesOpen && <b className="unread-badge" aria-label={gameInvite ? 'Game invite' : 'Score reset request'}>!</b>}</button>
       <button className={chatOpen ? 'active-control' : ''} onClick={() => togglePanel('chat')} aria-expanded={chatOpen}><Icon name="chat" /><span>Chat</span>{unread > 0 && <b className="unread-badge" aria-label={`${unread} unread`}>{unread}</b>}</button>
       <button onClick={copyLink}><Icon name="invite" /><span>Invite</span></button>
+      <button className={settingsOpen ? 'active-control' : ''} onClick={() => togglePanel('settings')} aria-expanded={settingsOpen}><Icon name="settings" /><span>Devices</span></button>
       <i className="control-divider" aria-hidden="true" />
       <button className="leave-control" onClick={onLeave}><Icon name="leave" /><span>Leave</span></button>
     </nav>
     {chatOpen && <ChatPanel messages={meeting.messages} selfId={meeting.selfId} onSend={meeting.sendMessage} onClose={() => setPanel(null)} />}
+    {settingsOpen && <section className="device-popover" aria-label="Camera and microphone">
+      <div className="chat-heading"><strong>Camera and microphone</strong><button onClick={() => setPanel(null)} aria-label="Close">×</button></div>
+      <DevicePicker media={media} />
+      {media.error && <p className="game-hint" role="alert">{media.error}</p>}
+    </section>}
     {gamesOpen && <GamePanel game={game} scoreboard={scoreboard} selfId={selfId} onAction={meeting.gameAction} onClose={() => setPanel(null)} onNotice={setNotice} />}
     <div className={`meeting-notice${notice ? ' visible' : ''}`} role="status">{notice}</div>
   </main>

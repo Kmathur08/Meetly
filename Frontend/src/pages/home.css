@@ -209,3 +209,47 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The error sits on its own line under the input instead of squeezing it. */
+.home-actions {
+  flex-wrap: wrap;
+}
+.home-actions .home-error {
+  flex-basis: 100%;
+  margin: -4px 0 0;
+}
+.home-actions input[aria-invalid="true"] {
+  border-color: #aa3650;
+}
+
+/* "View all" lines up with the heading's text, not with the space under it. */
+.section-heading.compact {
+  align-items: flex-end;
+  align-items: last baseline;
+  margin-bottom: 20px;
+}
+.section-heading.compact h2 {
+  margin-bottom: 0;
+}
+
+/* History page */
+.history-page {
+  padding-top: 8px;
+}
+.history-back {
+  display: inline-block;
+  margin-bottom: 26px;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+}
+.history-count {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.history-note {
+  margin: -8px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}

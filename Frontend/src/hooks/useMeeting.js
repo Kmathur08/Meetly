@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../lib/api'
+import { api, clearToken } from '../lib/api'
 import { connectSocket } from '../lib/socket'
 
 const FALLBACK_ICE = [{ urls: ['stun:stun.l.google.com:19302'] }]
@@ -18,6 +18,8 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
   const [game, setGame] = useState(null)
   // Wins per person in this room across games; null until someone finishes a game.
   const [scoreboard, setScoreboard] = useState(null)
+  // Set when another player ends a game early, so the room can say why the board went away.
+  const [gameEnded, setGameEnded] = useState(null)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
@@ -58,6 +60,8 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
     if (!enabled) return undefined
 
     let cancelled = false
+    // True once the server has let us into the room on this connection.
+    let inRoom = false
     let iceServers = FALLBACK_ICE
     const socket = connectSocket()
     socketRef.current = socket
@@ -155,6 +159,7 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
           setError(reply?.error || 'Could not join this room.')
           return
         }
+        inRoom = true
         setSelfId(reply.self.id)
         setMessages(reply.messages)
         setGame(reply.game || null)
@@ -166,19 +171,45 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
       })
     }
 
-    socket.on('connect', join)
-    socket.on('disconnect', () => {
+    // A short drop (Wi-Fi blip, network switch) doesn't end the call: the video is peer to peer and
+    // keeps flowing, and the server holds our seat for a while. If the server restored our session
+    // we simply carry on; otherwise we start over and rejoin.
+    socket.on('connect', () => {
+      if (socket.recovered && inRoom) {
+        socket.emit('media-state', mediaStateRef.current)
+        setStatus('joined')
+        return
+      }
+      inRoom = false
       closeAll()
+      join()
+    })
+    socket.on('disconnect', (reason) => {
+      // The server only disconnects us on purpose (signed out or replaced), and says why first.
+      if (reason === 'io server disconnect') return
       setStatus('reconnecting')
     })
+    const fail = (message) => {
+      setStatus('error')
+      setError(message)
+      socket.disconnect()
+      closeAll()
+    }
+    socket.on('replaced', () => fail('You joined this meeting from another tab or device, so it ended here.'))
+    socket.on('signed-out', () => {
+      clearToken()
+      fail('You signed out of Meetly, so you left the meeting.')
+    })
+    socket.on('game-ended', (info) => setGameEnded({ ...info, at: Date.now() }))
+    // The server kept our connection but gave up our seat: start over in the same room.
+    socket.on('rejoin', () => {
+      inRoom = false
+      closeAll()
+      join()
+    })
     socket.on('connect_error', (err) => {
-      if (err.message === 'unauthorized') {
-        setStatus('error')
-        setError('Your session has expired. Please sign in again.')
-        socket.disconnect()
-      } else {
-        setStatus('reconnecting')
-      }
+      if (err.message === 'unauthorized') fail('Your session has expired. Please sign in again.')
+      else setStatus('reconnecting')
     })
     socket.on('peer-joined', (peer) => {
       createConnection(peer, true)
@@ -231,5 +262,5 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
     socket.timeout(8000).emit(event, ...args, (err, reply) => resolve(err ? { ok: false, error: 'The server didn’t answer. Try again.' } : reply))
   }), [])
 
-  return { selfId, peers, messages, game, scoreboard, status, error, sendMessage, gameAction, setScreenTrack }
+  return { selfId, peers, messages, game, scoreboard, gameEnded, status, error, sendMessage, gameAction, setScreenTrack }
 }

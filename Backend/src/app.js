@@ -11,6 +11,8 @@ const app = express();
 app.disable("x-powered-by");
 const server = createServer(app);
 const io = connectToSocket(server)
+// Lets the logout route end that session's open meetings.
+app.set("io", io);
 
 // Render and similar hosts sit behind one proxy hop; without this every client shares the proxy's IP in the rate limiter.
 app.set("trust proxy", 1);

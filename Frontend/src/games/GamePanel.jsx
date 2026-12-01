@@ -92,6 +92,13 @@ export default function GamePanel({ game, scoreboard, selfId, onAction, onClose,
   const board = game?.board
   const watching = board && !board.players.some((player) => player.id === selfId && !player.gone)
   const isHost = game?.hostId === selfId
+  // Turn-based boards ignore moves out of turn; say whose turn it is instead of doing nothing.
+  const waitingForTurn = board && !board.finished && !watching && board.current && board.current !== selfId
+  const hintTurn = (event) => {
+    if (waitingForTurn && event.target.closest?.('.bingo-grid, .dots-board, .ttt-grid, .fence-board')) {
+      onNotice(`Not your turn. It’s ${nameOf(board.players, board.current, selfId)}’s turn.`)
+    }
+  }
   // The room's running win tally: shown between games, not while a board needs the space.
   const tally = <Scoreboard scoreboard={scoreboard} busy={busy} onVote={(agree) => act('scores-reset', [agree])} />
 
@@ -102,7 +109,7 @@ export default function GamePanel({ game, scoreboard, selfId, onAction, onClose,
 
     {game?.phase === 'lobby' && <Lobby game={game} selfId={selfId} act={(event) => act(event)} busy={busy} tally={tally} />}
 
-    {board && Board && <div className="game-body">
+    {board && Board && <div className="game-body" onClickCapture={hintTurn}>
       <p className={`game-status${board.finished ? ' done' : board.current === selfId ? ' mine' : ''}`} aria-live="polite">
         {statusText(board, selfId) || (watching ? 'Game in progress' : 'Find the words!')}
         {board.finished && board.reason && <small>{board.reason}</small>}

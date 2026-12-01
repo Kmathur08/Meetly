@@ -446,3 +446,73 @@
     padding: 0 16px;
   }
 }
+
+/* ---------- Chat open: the videos move over instead of sitting under the panel ---------- */
+@media (min-width: 641px) {
+  .meeting-room.chat-open .meeting-stage {
+    width: min(1200px, calc(100% - 408px));
+    margin-left: 12px;
+  }
+}
+
+/* ---------- Camera and microphone settings ---------- */
+.device-popover {
+  position: fixed;
+  right: 24px;
+  bottom: 88px;
+  width: min(380px, calc(100% - 32px));
+  display: grid;
+  gap: 14px;
+  padding: 0 18px 18px;
+  border-radius: 16px;
+  background: #201e33;
+  color: #f1effa;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+}
+.device-popover .chat-heading {
+  padding: 16px 0 0;
+  border: 0;
+  align-items: center;
+}
+.device-popover .chat-heading button {
+  color: #a6a3bd;
+}
+.device-popover .device-picker {
+  grid-template-columns: 1fr;
+}
+.device-popover .device-field select {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f1effa;
+}
+.device-popover .device-field select option {
+  color: #12172a;
+}
+@media (max-width: 640px) {
+  .device-popover {
+    right: 16px;
+    bottom: 76px;
+  }
+}
+
+/* ---------- Muted badge on video tiles: big enough to notice at a glance ---------- */
+.tile-muted {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e5484d;
+  color: #fff;
+}
+.tile-muted svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

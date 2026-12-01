@@ -1,5 +1,6 @@
 import Brand from '../../components/Brand'
 import VideoTile from '../../components/VideoTile'
+import DevicePicker from '../../components/DevicePicker'
 
 export default function Lobby({ user, roomCode, media, onJoin }) {
   const join = (event) => {
@@ -17,9 +18,10 @@ export default function Lobby({ user, roomCode, media, onJoin }) {
         <form className="join-card" onSubmit={join}>
           <div className="lobby-actions">
             <button className="button button-primary" type="submit">Enter meeting <span>→</span></button>
-            <button className={`device-button${media.cameraOn ? '' : ' off'}`} type="button" onClick={media.toggleCamera} disabled={!media.hasVideo}>{media.cameraOn ? '▣ Camera on' : '□ Camera off'}</button>
-            <button className={`device-button${media.micOn ? '' : ' off'}`} type="button" onClick={media.toggleMic} disabled={!media.hasAudio}>{media.micOn ? '◉ Mic on' : '⌁ Mic off'}</button>
+            <button className={`device-button${media.cameraOn ? '' : ' off'}`} type="button" onClick={media.toggleCamera} disabled={!media.hasVideo} aria-pressed={!media.cameraOn}>{media.cameraOn ? '▣ Camera on' : '□ Camera off'}</button>
+            <button className={`device-button${media.micOn ? '' : ' off'}`} type="button" onClick={media.toggleMic} disabled={!media.hasAudio} aria-pressed={!media.micOn}>{media.micOn ? '◉ Mic on' : '⌁ Mic off'}</button>
           </div>
+          <DevicePicker media={media} />
         </form>
         {media.error && <p className="meeting-notice visible" role="alert">{media.error}</p>}
       </div>

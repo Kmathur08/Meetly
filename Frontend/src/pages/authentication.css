@@ -229,3 +229,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.auth-footer a {
+  color: var(--purple);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

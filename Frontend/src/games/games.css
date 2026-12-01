@@ -59,7 +59,9 @@
 .game-body > .ttt,
 .game-body > .fence {
   flex: 0 1 auto;
-  min-height: 0;
+  /* Shrink only down to the content's minimum (the board's playable minimum plus the word list
+     and scores). Below that the panel scrolls, instead of the board sliding under the buttons. */
+  min-height: min-content;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -106,6 +108,10 @@
 .bingo { --board-max: 340px; --board-extra: 36px; }
 .dots { --board-max: 340px; }
 .words { --board-max: 360px; }
+/* 12 columns of letters need more room than the other boards to stay tappable. */
+.words .board-fit {
+  min-height: 300px;
+}
 .ttt { --board-max: 300px; }
 .fence { --board-max: 360px; }
 .game-hint {
@@ -523,7 +529,7 @@
   aspect-ratio: 1;
   border-radius: 6px;
   /* Scales with the grid, which itself scales with the panel. */
-  font-size: clamp(9px, 42cqmin / var(--size), 15px);
+  font-size: clamp(12px, 52cqmin / var(--size), 17px);
   font-weight: 700;
 }
 .words-cell.found {
@@ -560,11 +566,12 @@
   75% { transform: translateX(5px); }
 }
 
-/* Leave room for the panel beside the videos on wide screens. */
-@media (min-width: 1100px) {
+/* Leave room for the panel beside the videos, so it never covers anyone's tile. Below 641px
+   the panel takes the whole screen instead (see below). */
+@media (min-width: 641px) {
   .meeting-room.games-open .meeting-stage {
-    width: min(1200px, calc(100% - 492px));
-    margin-left: 24px;
+    width: min(1200px, calc(100% - 468px));
+    margin-left: 12px;
   }
 }
 @media (max-width: 640px) {
@@ -827,4 +834,22 @@
 }
 .tally-reset .game-link {
   align-self: center;
+}
+
+/* Keyboard focus on board pieces (Dots & Houses lines, Word Search letters). */
+.dot-slot:focus {
+  outline: none;
+}
+.dot-slot:focus-visible .dot-ghost {
+  stroke: #9a89ff;
+  stroke-dasharray: none;
+  stroke-width: 6;
+  opacity: 1;
+}
+.words-cell:focus {
+  outline: none;
+}
+.words-cell:focus-visible {
+  outline: 2px solid #9a89ff;
+  outline-offset: -2px;
 }
