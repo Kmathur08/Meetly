@@ -1484,3 +1484,267 @@ footer > p {
     font-size: 30px;
   }
 }
+
+/* Content pages (/games, /games/<slug>, /privacy) and the landing page's game links. */
+.footer-inner nav {
+  flex-wrap: wrap;
+}
+.content-page {
+  padding: 36px 0 90px;
+  max-width: 980px;
+}
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 30px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: #b4b5c8;
+}
+.breadcrumbs a:hover {
+  color: var(--purple);
+}
+.content-head h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.1;
+  margin: 10px 0 18px;
+}
+.content-head-game {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.content-head-game .game-icon {
+  flex: none;
+}
+.content-head-game h1 {
+  margin-bottom: 0;
+}
+.content-lead {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 18px 0 0;
+}
+.content-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.content-section {
+  margin-top: 56px;
+  padding: 0;
+}
+.content-section > h2 {
+  font-size: 26px;
+  margin: 0 0 20px;
+}
+.content-howto {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+.content-steps,
+.prose ul {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.content-steps li + li,
+.prose li + li {
+  margin-top: 8px;
+}
+.prose p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.prose a {
+  color: var(--purple);
+  text-decoration: underline;
+}
+.content-cta {
+  margin-top: 56px;
+  padding: 36px;
+  border-radius: 18px;
+  background: var(--soft);
+  text-align: center;
+}
+.content-cta h2 {
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+.content-cta p {
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.game-cards {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 17px;
+}
+.game-cards a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fff;
+  border: 1px solid #efeff7;
+  border-radius: 14px;
+  padding: 26px;
+  box-shadow: 0 7px 22px rgba(38, 34, 89, 0.04);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.game-cards a:hover {
+  border-color: var(--purple);
+  transform: translateY(-2px);
+}
+.game-cards h2 {
+  font-size: 20px;
+  margin: 16px 0 2px;
+}
+.game-cards p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 8px 0 16px;
+}
+.game-cards .game-players {
+  color: #128c69;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0;
+}
+.game-more {
+  margin-top: auto;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+}
+.game-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.game-links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #efeff7;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 600;
+  transition: border-color 0.15s;
+}
+.game-links a:hover {
+  border-color: var(--purple);
+}
+.game-links .game-icon {
+  flex: none;
+}
+.game-links small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.landing-games {
+  padding-bottom: 90px;
+}
+.landing-games-more {
+  margin: 22px 0 0;
+  text-align: center;
+}
+.landing-games-more a {
+  color: var(--purple);
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .content-head-game {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .content-cta {
+    padding: 26px 18px;
+  }
+}
+/* games.css sets .game-icon to width: auto, which would stretch these to fill their box. */
+.game-cards .game-icon {
+  width: 48px;
+  height: 48px;
+}
+.game-links .game-icon {
+  width: 32px;
+  height: 32px;
+}
+.content-head-game .game-icon {
+  width: 64px;
+  height: 64px;
+}
+
+/* Lobby: the main button gets its own row, and camera and mic sit side by side under it,
+   so the mic button never wraps onto a line of its own. */
+.lobby-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.lobby-actions .button {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+.device-button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.device-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.device-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.device-field select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.device-field select:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+@media (max-width: 480px) {
+  .device-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Header: keep "Sign in" on one line in the narrow range where the nav squeezes it. */
+.nav-actions .sign-in,
+.nav-actions .button {
+  white-space: nowrap;
+}

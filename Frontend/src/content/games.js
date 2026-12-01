@@ -1,0 +1,138 @@
+// One page per game at /games/<slug>, pre-rendered by scripts/prerender.mjs. Each page targets what
+// people search for ("play bingo on a video call") and explains the real rules, which must match
+// Backend/src/games. `id` is the game's id in src/games/catalog.js and on the server.
+export const GAME_GUIDES = [
+  {
+    id: 'bingo',
+    slug: 'bingo',
+    name: 'Bingo',
+    players: '2 to 6 players',
+    title: 'Play Bingo on a Video Call – Free, No Download | Meetly',
+    heading: 'Play Bingo on a video call',
+    description: 'Play number Bingo with up to 6 friends on a free video call. Everyone gets a private 5x5 card; take turns calling numbers and complete 5 lines to win. Runs in your browser.',
+    intro: 'Meetly has number Bingo built into the video call, so you can see and hear everyone while you play. There are no printed cards and no separate app: each player gets a private card on screen and the game crosses numbers off for you.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and share the link with up to five friends.'],
+      ['Open Bingo', 'Press Games in the meeting and choose Bingo. Anyone else in the room can join.'],
+      ['Check your card', 'Everyone gets their own 5x5 card holding the numbers 1 to 25 in a random order. Not happy with it? Reshuffle it before the first number is called.'],
+      ['Call numbers in turn', 'Players take turns calling any number that has not been called yet. It is crossed off on every card at once.'],
+      ['Complete five lines', 'A line is a full row, column or diagonal. The first player to complete five lines gets BINGO and wins. If two cards reach five lines on the same call, they share the win.'],
+    ],
+    faq: [
+      ['How many people can play Bingo on Meetly?', 'Between 2 and 6 people, the same as the number of people a Meetly room can hold.'],
+      ['Is this the same as bingo with 75 or 90 balls?', 'No. It is the quick 5x5 number game: each card uses the numbers 1 to 25, players call the numbers themselves, and you need five completed lines to win.'],
+    ],
+  },
+  {
+    id: 'tic-tac-toe',
+    slug: 'tic-tac-toe',
+    name: 'Zero & Cross',
+    players: '2 players',
+    title: 'Play Tic-Tac-Toe on a Video Call – Free | Meetly',
+    heading: 'Play tic-tac-toe (Zero & Cross) on a video call',
+    description: 'Play classic tic-tac-toe, also called Zero & Cross or noughts and crosses, against a friend while you talk face to face on a free browser video call.',
+    intro: 'Zero & Cross is the classic tic-tac-toe, also known as noughts and crosses or X and O. On Meetly you play it inside the video call, so you can see your opponent think.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and invite the person you want to play.'],
+      ['Open Zero & Cross', 'Press Games and choose Zero & Cross. Two players take a seat; everyone else in the room can watch.'],
+      ['Take turns', 'Players take turns placing their mark, a zero or a cross, on the 3x3 grid.'],
+      ['Get three in a row', 'The first to get three marks in a row, column or diagonal wins. If the board fills up with no line, it is a draw.'],
+    ],
+    faq: [
+      ['Is Zero & Cross the same as tic-tac-toe?', 'Yes. Zero & Cross, tic-tac-toe, noughts and crosses and X and O are names for the same game.'],
+      ['Can more than two people play?', 'Two people play at a time. Everyone else in the meeting can watch the board live.'],
+    ],
+  },
+  {
+    id: 'tic-tac-toe-fading',
+    slug: 'vanishing-tic-tac-toe',
+    name: 'Vanishing Zero & Cross',
+    players: '2 players',
+    title: 'Vanishing Tic-Tac-Toe: Play Online on a Video Call | Meetly',
+    heading: 'Vanishing tic-tac-toe on a video call',
+    description: 'A tic-tac-toe twist where each player keeps only 3 marks. Your 4th move erases your oldest, so the board never fills up. Play free on a Meetly video call.',
+    intro: 'Classic tic-tac-toe between two careful players almost always ends in a draw. Vanishing Zero & Cross changes that: each player can only have three marks on the board, so the game keeps moving until someone wins.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and invite your opponent.'],
+      ['Open Vanishing Zero & Cross', 'Press Games and choose Zero & Cross: Vanishing.'],
+      ['Place up to three marks', 'Take turns placing marks on the 3x3 grid, just like normal tic-tac-toe.'],
+      ['Watch your oldest mark vanish', 'When you place a fourth mark, your oldest one disappears. You never have more than three on the board.'],
+      ['Get three in a row', 'Line up three of your marks in a row, column or diagonal to win. If nobody has won after 60 moves, the game is a draw.'],
+    ],
+    faq: [
+      ['Why does my mark disappear?', 'Each player keeps at most three marks. Placing a fourth removes your oldest, which stops the board from filling up and keeps the game going.'],
+      ['Is there a strategy?', 'Yes. Watch which of your opponent’s marks will vanish next, because the square it frees up can open or block a line.'],
+    ],
+  },
+  {
+    id: 'dots-and-boxes',
+    slug: 'dots-and-boxes',
+    name: 'Dots & Houses',
+    players: '2 to 4 players',
+    title: 'Play Dots and Boxes on a Video Call – Free | Meetly',
+    heading: 'Play dots and boxes (Dots & Houses) on a video call',
+    description: 'Play dots and boxes with 2 to 4 friends on a free browser video call. Join two dots per turn, close a box to score and go again. Boards from 4x4 to 7x7 dots.',
+    intro: 'Dots & Houses is the pen-and-paper game dots and boxes, played on a shared board inside your Meetly call. Every box you close becomes a house in your colour.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and invite up to three other players.'],
+      ['Open Dots & Houses', 'Press Games, choose Dots & Houses and pick a board from 4x4 up to 7x7 dots.'],
+      ['Join two dots', 'On your turn, draw one line between two neighbouring dots.'],
+      ['Build houses', 'Close the fourth side of a box to build a house there. You score a point and take another turn.'],
+      ['Most houses wins', 'When every box is closed, the player with the most houses wins. Players level on the top score share the win.'],
+    ],
+    faq: [
+      ['How many people can play dots and boxes on Meetly?', 'Between 2 and 4 players. Anyone else in the meeting can watch.'],
+      ['Which board size should I choose?', 'A 4x4 board makes a quick game. A 7x7 board gives a longer game with more room for strategy.'],
+    ],
+  },
+  {
+    id: 'fence-race',
+    slug: 'fence-race',
+    name: 'Fence Race',
+    players: '2 to 4 players',
+    title: 'Fence Race: Free Maze Race Board Game for Video Calls | Meetly',
+    heading: 'Fence Race: a maze race game for video calls',
+    description: 'Race your pawn across the board while you drop fences to block your friends. A free strategy game for 2 to 4 players inside a Meetly browser video call.',
+    intro: 'Fence Race is a strategy race for 2 to 4 players. Everyone tries to reach the far side of the board first, and every turn is a choice: move forward or build a fence to slow someone else down.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and invite up to three other players.'],
+      ['Open Fence Race', 'Press Games, choose Fence Race and pick a 7x7 or 9x9 board.'],
+      ['Know your goal', 'Each pawn starts in the middle of one edge and races to the opposite edge.'],
+      ['Step or build', 'On your turn, either move your pawn one square or place a fence two squares long. A pawn in your way can be jumped, and if the jump is blocked you can slip past it diagonally.'],
+      ['Always leave a way through', 'Fences can slow players down but never trap them: every player must still have a path to their goal.'],
+      ['First across wins', 'The first player to reach their far side wins the race.'],
+    ],
+    faq: [
+      ['How many fences does each player get?', 'It depends on the board and the number of players. On a 9x9 board each player gets 10 fences with 2 players, 7 with 3 and 5 with 4. On a 7x7 board it is 6, 5 and 4.'],
+      ['Can I block someone completely?', 'No. A fence is only allowed if every player can still reach their goal.'],
+    ],
+  },
+  {
+    id: 'word-search',
+    slug: 'word-search',
+    name: 'Word Search',
+    players: '1 to 6 players',
+    title: 'Multiplayer Word Search on a Video Call – Free | Meetly',
+    heading: 'Multiplayer word search on a video call',
+    description: 'Race your friends to find 8 hidden words on one shared 12x12 grid during a free video call. Themes include animals, fruits, space, sports, kitchen and weather.',
+    intro: 'Word Search on Meetly is a live race: everyone in the call looks at the same grid at the same time, and a word belongs to whoever finds it first.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and share the link. You can play alone or with up to five others.'],
+      ['Open Word Search', 'Press Games, choose Word Search and pick a theme: Animals, Fruits, Space, Sports, Kitchen, Weather or Random.'],
+      ['Search the grid', 'Eight words are hidden in a 12x12 grid. They can run across, down, diagonally or backwards.'],
+      ['Claim a word', 'Drag across a word to claim it. Whoever marks it first gets the point.'],
+      ['Most words wins', 'When every word is found, the player who claimed the most wins. Players level on the top score share the win.'],
+    ],
+    faq: [
+      ['Can I play word search alone?', 'Yes. Word Search works with 1 to 6 players, so you can warm up on your own before others join.'],
+      ['Are the words different every game?', 'Yes. Each game picks 8 words from the chosen theme and hides them in a new random grid.'],
+    ],
+  },
+]
+
+export const GAMES_HUB = {
+  title: 'Games to Play on a Video Call – 6 Free Multiplayer Games | Meetly',
+  heading: 'Games to play on a video call',
+  description: 'Play Bingo, tic-tac-toe, dots and boxes, Fence Race and word search with friends while you talk on a free Meetly video call. No download, up to 6 people.',
+  intro: 'Meetly has six multiplayer games built into every video call. Open Games during a meeting, pick one, and play together while you can still see and hear each other. Nothing to install, no extra links to share.',
+}

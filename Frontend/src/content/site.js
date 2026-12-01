@@ -16,7 +16,7 @@ export const SITE = {
     'Video and audio calls for up to 6 people',
     'Screen sharing',
     'In-meeting chat with recent history',
-    'Games during the call: Bingo, Zero & Cross (tic-tac-toe), Vanishing Zero & Cross, Dots & Houses (dots and boxes) and Word Search',
+    'Games during the call: Bingo, Zero & Cross (tic-tac-toe), Vanishing Zero & Cross, Dots & Houses (dots and boxes), Fence Race and Word Search',
     'Invite by link or room code',
     'Peer-to-peer media encrypted with DTLS-SRTP',
     'Works in the browser on laptops and phones, nothing to install',
@@ -35,7 +35,7 @@ export const FACTS = [
   ['Devices', 'Laptop, desktop and phone browsers'],
   ['Screen sharing', 'Tab, window or whole screen'],
   ['Chat', 'Built in, with recent history for late joiners'],
-  ['Games', 'Bingo, Zero & Cross, Vanishing Zero & Cross, Dots & Houses, Word Search'],
+  ['Games', 'Bingo, Zero & Cross, Vanishing Zero & Cross, Dots & Houses, Fence Race, Word Search'],
   ['Privacy', 'Peer-to-peer media, encrypted with DTLS-SRTP'],
   ['Joining', 'Invite link or room code, signed-in members only'],
   ['Technology', 'WebRTC, React, Node.js, Socket.io'],
@@ -80,7 +80,7 @@ export const FAQ = [
   },
   {
     q: 'Can I play games during a video call?',
-    a: 'Yes. Open Games in the meeting to play Bingo, Zero & Cross (tic-tac-toe), Vanishing Zero & Cross where only your last three marks stay on the board, Dots & Houses (dots and boxes) or a Word Search race. Everyone else in the room can join or watch.',
+    a: 'Yes. Open Games in the meeting to play Bingo, Zero & Cross (tic-tac-toe), Vanishing Zero & Cross where only your last three marks stay on the board, Dots & Houses (dots and boxes), Fence Race or a Word Search race. Everyone else in the room can join or watch.',
   },
   {
     q: 'Can I share my screen on Meetly?',
