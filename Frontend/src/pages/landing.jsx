@@ -12,7 +12,7 @@ const featureCards = [
   ['▧', 'One-Click Screen Sharing', 'Share a tab, a window or your whole screen with everyone in the room, then switch back to your camera.', 'ϟ Works in Chrome, Edge and Firefox'],
   ['☷', 'Real-Time In-Meeting Chat', 'Send messages to the room while you talk. People who join late see the recent conversation.', 'ϟ Delivered instantly'],
   ['⌑', 'Private Meeting Rooms', 'Rooms use hard-to-guess codes and only signed-in members can join. Media flows directly between participants.', '✓ Encrypted in transit (DTLS-SRTP)'],
-  ['🎲', 'Games During the Call', 'Play Bingo, Zero & Cross (tic-tac-toe), Dots & Houses, Fence Race or a Word Search race together without leaving the meeting.', '✓ Everyone else can watch'],
+  ['🎲', 'Games During the Call', 'Play Bingo, Zero & Cross (tic-tac-toe), Dots & Houses, Fence Race, Last Keeper or a Word Search race together without leaving the meeting.', '✓ Everyone else can watch'],
   ['▣', 'Works on Laptop and Phone', 'Join from Chrome, Edge or Firefox on any device. Open the link, allow your camera and you are in.', '✓ Nothing to install'],
 ]
 
@@ -67,7 +67,7 @@ export default function LandingPage() {
       <section className="features section-shell" id="features"><div className="section-heading"><span className="eyebrow">ENGINEERED FOR ACCURACY</span><h2>Everything high-performing teams demand</h2><p>Stripped of legacy enterprise clutter. Built strictly for clarity, speed, and real-time synchronicity.</p></div><div className="feature-grid">{featureCards.map(([icon, title, description, footer]) => <article key={title}><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{description}</p><footer><span>{footer}</span><b>→</b></footer></article>)}</div></section>
 
       <section className="landing-games section-shell" id="games" aria-labelledby="games-title">
-        <div className="section-heading"><span className="eyebrow">GAMES ON EVERY CALL</span><h2 id="games-title">Games to play on a video call</h2><p>Six multiplayer games built into every meeting. Open Games, pick one and play while you talk.</p></div>
+        <div className="section-heading"><span className="eyebrow">GAMES ON EVERY CALL</span><h2 id="games-title">Games to play on a video call</h2><p>Seven multiplayer games built into every meeting. Open Games, pick one and play while you talk.</p></div>
         <ul className="game-links">{GAME_GUIDES.map((guide) => <li key={guide.id}><a href={`/games/${guide.slug}`}><GameIcon id={guide.id} size={32} /><span>{guide.name}<small>{guide.players}</small></span></a></li>)}</ul>
         <p className="landing-games-more"><a href="/games">See how each game works →</a></p>
       </section>

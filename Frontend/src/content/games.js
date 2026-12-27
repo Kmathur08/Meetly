@@ -108,6 +108,28 @@ export const GAME_GUIDES = [
     ],
   },
   {
+    id: 'last-keeper',
+    slug: 'last-keeper',
+    name: 'Last Keeper',
+    players: '2 to 4 players',
+    title: 'Last Keeper: 4-Player Air Hockey on a Video Call | Meetly',
+    heading: 'Last Keeper: four-way air hockey on a video call',
+    description: 'Air hockey with a goal on every side for 2 to 4 players. Guard your goal in real time as more pucks join in; the last keeper left wins. Free on Meetly.',
+    intro: 'Last Keeper is air hockey for up to four people on one square rink. There are no turns: everyone guards their own goal at the same moment, and the last one still in the game wins.',
+    steps: [
+      ['Start a meeting', 'Start a free Meetly meeting and invite up to three other players.'],
+      ['Open Last Keeper', 'Press Games, choose Last Keeper and pick 3, 5 or 7 lives.'],
+      ['Guard your goal', 'Your goal is always at the bottom of your own screen. Move your mouse or finger over the rink to steer your keeper, or use the arrow keys.'],
+      ['Knock the puck away', 'Swing into the puck to send it off faster. It takes the colour of the last keeper to touch it.'],
+      ['Watch for more pucks', 'An extra puck joins every ten seconds, up to three with two players and four with three or four, and they slowly speed up.'],
+      ['Be the last one in', 'Every goal you let in costs a life. Lose them all and your goal becomes a wall. The last keeper left wins.'],
+    ],
+    faq: [
+      ['How many people can play Last Keeper?', 'Between 2 and 4 players. With fewer than four, the empty sides are walls. Anyone else in the meeting can watch live.'],
+      ['Can I play it on a phone?', 'Yes. Slide your finger over the rink and your keeper follows it.'],
+    ],
+  },
+  {
     id: 'word-search',
     slug: 'word-search',
     name: 'Word Search',
@@ -131,8 +153,8 @@ export const GAME_GUIDES = [
 ]
 
 export const GAMES_HUB = {
-  title: 'Games to Play on a Video Call – 6 Free Multiplayer Games | Meetly',
+  title: 'Games to Play on a Video Call – 7 Free Multiplayer Games | Meetly',
   heading: 'Games to play on a video call',
-  description: 'Play Bingo, tic-tac-toe, dots and boxes, Fence Race and word search with friends while you talk on a free Meetly video call. No download, up to 6 people.',
-  intro: 'Meetly has six multiplayer games built into every video call. Open Games during a meeting, pick one, and play together while you can still see and hear each other. Nothing to install, no extra links to share.',
+  description: 'Play Bingo, tic-tac-toe, dots and boxes, air hockey and word search with friends while you talk on a free Meetly video call. No download, up to 6 people.',
+  intro: 'Meetly has seven multiplayer games built into every video call. Open Games during a meeting, pick one, and play together while you can still see and hear each other. Nothing to install, no extra links to share.',
 }
