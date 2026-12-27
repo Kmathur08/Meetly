@@ -57,7 +57,8 @@
 .game-body > .dots,
 .game-body > .words,
 .game-body > .ttt,
-.game-body > .fence {
+.game-body > .fence,
+.game-body > .keeper {
   flex: 0 1 auto;
   /* Shrink only down to the content's minimum (the board's playable minimum plus the word list
      and scores). Below that the panel scrolls, instead of the board sliding under the buttons. */
@@ -70,7 +71,8 @@
 .game-body > .dots > *,
 .game-body > .words > *,
 .game-body > .ttt > *,
-.game-body > .fence > * {
+.game-body > .fence > *,
+.game-body > .keeper > * {
   flex: none;
 }
 /* The board's box: up to its full size, shrinking with the panel down to a playable minimum.
@@ -852,4 +854,48 @@
 .words-cell:focus-visible {
   outline: 2px solid #9a89ff;
   outline-offset: -2px;
+}
+
+/* Last Keeper */
+/* A real-time game has to be seen all at once: let the rink shrink (to 180px) before the panel scrolls. */
+.game-body > .keeper {
+  min-height: 300px;
+}
+.keeper {
+  --board-max: 384px;
+  display: grid;
+  gap: 10px;
+}
+.keeper-rink {
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Only while steering, so people watching can still scroll the panel by touch. */
+.keeper-rink.active {
+  touch-action: none;
+  cursor: crosshair;
+}
+.keeper-rink:focus {
+  outline: none;
+}
+.keeper-rink:focus-visible {
+  outline: 2px solid #9a89ff;
+  outline-offset: 1px;
+}
+.game-scores .keeper-lives {
+  display: flex;
+  gap: 3px;
+}
+.keeper-lives b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+}
+.keeper-lives b.full {
+  background: var(--ink);
+  border-color: var(--ink);
 }

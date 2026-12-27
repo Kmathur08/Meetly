@@ -3,6 +3,7 @@ import './games.css'
 import BingoBoard from './BingoBoard'
 import DotsBoard from './DotsBoard'
 import FenceBoard from './FenceBoard'
+import KeeperBoard from './KeeperBoard'
 import TicTacToeBoard from './TicTacToeBoard'
 import WordSearchBoard from './WordSearchBoard'
 import GameIcon from './GameIcon'
@@ -15,6 +16,7 @@ const BOARDS = {
   'tic-tac-toe-fading': TicTacToeBoard,
   'dots-and-boxes': DotsBoard,
   'fence-race': FenceBoard,
+  'last-keeper': KeeperBoard,
   'word-search': WordSearchBoard,
 }
 
@@ -77,7 +79,7 @@ function Lobby({ game, selfId, act, busy, tally }) {
   </div>
 }
 
-export default function GamePanel({ game, scoreboard, selfId, onAction, onClose, onNotice }) {
+export default function GamePanel({ game, scoreboard, selfId, live, onAction, onClose, onNotice }) {
   const [busy, setBusy] = useState(false)
 
   const act = async (event, args = [], { quiet = false } = {}) => {
@@ -115,7 +117,7 @@ export default function GamePanel({ game, scoreboard, selfId, onAction, onClose,
         {board.finished && board.reason && <small>{board.reason}</small>}
       </p>
       {watching && !board.finished && <p className="game-hint">You’re watching this round.</p>}
-      <Board board={board} selfId={selfId} onMove={(move, options) => act('game-move', [move], options)} />
+      <Board board={board} selfId={selfId} live={live} onMove={(move, options) => act('game-move', [move], options)} />
       <div className="game-actions">
         {board.finished
           ? <>

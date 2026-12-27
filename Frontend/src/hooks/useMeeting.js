@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, clearToken } from '../lib/api'
 import { connectSocket } from '../lib/socket'
 
@@ -12,6 +12,7 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
   const localStreamRef = useRef(localStream)
   const screenTrackRef = useRef(null)
   const mediaStateRef = useRef(mediaState)
+  const frameListenersRef = useRef(new Set())
   const [selfId, setSelfId] = useState(null)
   const [peers, setPeers] = useState({})
   const [messages, setMessages] = useState([])
@@ -222,6 +223,7 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
     socket.on('chat-message', (message) => setMessages((current) => [...current, message]))
     socket.on('game-state', setGame)
     socket.on('scoreboard', setScoreboard)
+    socket.on('game-frame', (frame) => frameListenersRef.current.forEach((listener) => listener(frame)))
 
     // Connect only once the TURN/STUN list is known, so the first peer connections already use it.
     api('ice-servers')
@@ -262,5 +264,15 @@ export default function useMeeting({ roomCode, localStream, enabled, mediaState 
     socket.timeout(8000).emit(event, ...args, (err, reply) => resolve(err ? { ok: false, error: 'The server didn’t answer. Try again.' } : reply))
   }), [])
 
-  return { selfId, peers, messages, game, scoreboard, gameEnded, status, error, sendMessage, gameAction, setScreenTrack }
+  // Real-time games get many small updates a second. They skip React state, so the room doesn't
+  // re-render for each one, and either side may drop some on a poor connection.
+  const liveGame = useMemo(() => ({
+    subscribe: (listener) => {
+      frameListenersRef.current.add(listener)
+      return () => frameListenersRef.current.delete(listener)
+    },
+    send: (input) => { if (socketRef.current?.connected) socketRef.current.volatile.emit('game-input', input) },
+  }), [])
+
+  return { selfId, peers, messages, game, liveGame, scoreboard, gameEnded, status, error, sendMessage, gameAction, setScreenTrack }
 }

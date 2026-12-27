@@ -138,7 +138,7 @@ export default function Room({ user, roomCode, media, meeting, screen, onLeave }
       <DevicePicker media={media} />
       {media.error && <p className="game-hint" role="alert">{media.error}</p>}
     </section>}
-    {gamesOpen && <GamePanel game={game} scoreboard={scoreboard} selfId={selfId} onAction={meeting.gameAction} onClose={() => setPanel(null)} onNotice={setNotice} />}
+    {gamesOpen && <GamePanel game={game} scoreboard={scoreboard} selfId={selfId} live={meeting.liveGame} onAction={meeting.gameAction} onClose={() => setPanel(null)} onNotice={setNotice} />}
     <div className={`meeting-notice${notice ? ' visible' : ''}`} role="status">{notice}</div>
   </main>
 }

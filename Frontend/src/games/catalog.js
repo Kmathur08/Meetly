@@ -33,6 +33,13 @@ export const GAMES = [
     option: { key: 'size', label: 'Board', choices: [7, 9].map((size) => ({ value: size, label: `${size}×${size}` })), initial: 9 },
   },
   {
+    id: 'last-keeper',
+    name: 'Last Keeper',
+    players: '2–4 players',
+    blurb: 'Air hockey with a goal on every side, all at once. Guard yours: run out of lives and you’re out. More pucks join as you go, and the last keeper wins.',
+    option: { key: 'lives', label: 'Lives', choices: [3, 5, 7].map((lives) => ({ value: lives, label: `${lives} lives` })), initial: 5 },
+  },
+  {
     id: 'word-search',
     name: 'Word Search',
     players: '1–6 players',
@@ -62,6 +69,10 @@ export function statusText(board, selfId) {
     const names = winners.map((id) => nameOf(players, id, selfId))
     return `${names.slice(0, -1).join(', ')} and ${names.at(-1)} share the win!`
   }
+  // Real-time games have no turns; the ones with lives say whether you are still in.
+  const me = players.find((player) => player.id === selfId && !player.gone)
+  if (me?.lives > 0) return 'Guard your goal!'
+  if (me?.lives === 0) return 'You’re out! Who will survive?'
   if (!current) return ''
   return current === selfId ? 'Your turn' : `${nameOf(players, current, selfId)}’s turn`
 }

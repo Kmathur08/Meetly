@@ -5,6 +5,7 @@ const TILES = {
   'tic-tac-toe-fading': ['#a855f7', '#ec4899'],
   'dots-and-boxes': ['#f59e0b', '#f97316'],
   'fence-race': ['#ef4444', '#db2777'],
+  'last-keeper': ['#0ea5e9', '#1e3a8a'],
   'word-search': ['#14b8a6', '#22c55e'],
 }
 
@@ -40,6 +41,14 @@ const ART = {
     {[12, 20.5, 29].flatMap((y) => [12, 20.5, 29].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="7" height="7" rx="1.6" fill="#fff" fillOpacity=".35" stroke="none" />))}
     <path d="M12 9.5h15.5M38.5 20.5v15.5" stroke="#fff" strokeWidth="2.6" />
     <circle cx="24" cy="24" r="3.6" fill="#fff" stroke="none" />
+  </>,
+  // Last Keeper: a square rink with a gap for each goal, two keepers and a puck on the move.
+  'last-keeper': <>
+    <path d="M18 11h-7v7M30 11h7v7M18 37h-7v-7M30 37h7v-7" stroke="#fff" strokeOpacity=".6" />
+    <circle cx="24" cy="33" r="4" fill="#fff" stroke="none" />
+    <circle cx="22" cy="14.5" r="4" fill="#fff" fillOpacity=".6" stroke="none" />
+    <path d="M19 27.5l5-3.2" stroke="#fff" strokeOpacity=".5" />
+    <circle cx="27.5" cy="22" r="2.4" fill="#fff" stroke="none" />
   </>,
   // Word Search: a letter grid with a found word highlighted.
   'word-search': <>
