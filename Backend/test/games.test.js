@@ -257,3 +257,96 @@ test("fence race: a player leaving ends a two-player race", () => {
     game.removePlayer(state, "b");
     assert.deepEqual(state.winners, ["a"]);
 });
+
+
+// Runs a real-time game until `done` or `seconds` of play have passed.
+const runFor = (game, state, seconds, done = () => false) => {
+    for(let t = 0; t < seconds * 1000 && !state.finished && !done(); t += 33) game.tick(state, 33);
+};
+// Replaces the pucks with a single one on a known path.
+const aimPuck = (state, puck) => {
+    state.maxPucks = 1;
+    state.pucks = [{id: 99, wait: 0, owner: -1, vx: 0, vy: 0, ...puck}];
+};
+
+test("last keeper: a goal costs a life, and the last one left wins", () => {
+    const game = GAMES["last-keeper"];
+    const state = game.create([A, B, C], {lives: 3});
+    const concedeOnce = (x, y, vx, vy) => {
+        aimPuck(state, {x, y, vx, vy});
+        runFor(game, state, 1, () => state.pucks[0]?.id !== 99);
+    };
+    concedeOnce(64, 90, 0, 60);
+    assert.deepEqual(state.players.map((player) => player.lives), [2, 3, 3]);
+    concedeOnce(64, 90, 0, 60);
+    concedeOnce(64, 90, 0, 60);
+    assert.equal(state.players[0].lives, 0);
+    assert.equal(state.finished, false);
+
+    // Asha's goal is now a wall, so the puck comes back.
+    aimPuck(state, {x: 50, y: 90, vx: 0, vy: 60});
+    runFor(game, state, 0.4);
+    assert.equal(state.players[0].lives, 0);
+    assert.ok(state.pucks[0].vy < 0);
+
+    for(let i = 0; i < 3; i += 1) concedeOnce(64, 10, 0, -60);
+    assert.equal(state.finished, true);
+    assert.deepEqual(state.winners, ["c"]);
+});
+
+test("last keeper: keepers save shots and claim the puck", () => {
+    const game = GAMES["last-keeper"];
+    const state = game.create([A, B]);
+    aimPuck(state, {x: 50, y: 70, vx: 0, vy: 60});
+    runFor(game, state, 0.3);
+    assert.equal(state.players[0].lives, 5);
+    assert.ok(state.pucks[0].vy < 0);
+    assert.equal(state.pucks[0].owner, 0);
+});
+
+test("last keeper: steering stays in your own zone and ignores bad input", () => {
+    const game = GAMES["last-keeper"];
+    const state = game.create([A, B]);
+    game.input(state, "a", [500, -500]);
+    for(const bad of [null, "x", [NaN, 1], [1], {x: 1}]) game.input(state, "a", bad);
+    game.input(state, "watcher", [50, 50]);
+    runFor(game, state, 1);
+    assert.deepEqual(game.view(state).frame.keepers, [[74, 82], [50, 10]]);
+});
+
+test("last keeper: pucks stay in the rink, more join, and every game ends", () => {
+    const game = GAMES["last-keeper"];
+    for(let round = 0; round < 20; round += 1) {
+        const state = game.create([A, B, C].slice(0, 2 + (round % 2)), {lives: 7});
+        let most = 0;
+        runFor(game, state, 1800, () => {
+            most = Math.max(most, state.pucks.length);
+            // Keepers chase the first puck, as a player would.
+            state.players.forEach((player) => game.input(state, player.id, [state.pucks[0].x, state.pucks[0].y]));
+            for(const puck of state.pucks) assert.ok(puck.x >= 0 && puck.x <= 100 && puck.y >= 0 && puck.y <= 100, JSON.stringify(puck));
+            return false;
+        });
+        assert.equal(state.finished, true);
+        assert.equal(state.winners.length, 1);
+        assert.ok(most >= 2);
+    }
+});
+
+test("last keeper: someone leaving walls up their goal, and the session records the winner once", () => {
+    const results = [];
+    const games = createGameRegistry({onResult: (...args) => results.push(args)});
+    games.open("r", A, "last-keeper", {lives: 3});
+    assert.equal(games.tickMs("r"), null);
+    games.join("r", B);
+    games.join("r", C);
+    games.start("r", "a");
+    assert.equal(games.tickMs("r"), 33);
+    games.memberLeft("r", "a");
+    assert.equal(games.view("r", "b").phase, "playing");
+    let changes = 0;
+    for(let i = 0; i < 60000 && games.tickMs("r") !== null; i += 1) if(games.tick("r", 33).changed) changes += 1;
+    assert.equal(games.view("r", "b").phase, "finished");
+    assert.ok(changes >= 3);
+    assert.equal(results.length, 1);
+    assert.equal(games.tick("r", 33), null);
+});

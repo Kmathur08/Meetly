@@ -63,16 +63,43 @@ export const createGameRegistry = ({random = Math.random, onResult = () => {}} =
         return {ok: true};
     };
 
+    // Records the result once a game has been played to the end.
+    const settle = (roomCode, session) => {
+        if(!session.state.finished) return;
+        session.phase = "finished";
+        const userIdOf = (id) => session.players.find((player) => player.id === id)?.userId;
+        onResult(roomCode, session.players, session.state.winners.map(userIdOf).filter(Boolean));
+    };
+
     const move = (roomCode, playerId, payload) => {
         const session = sessions.get(roomCode);
         if(!session || session.phase !== "playing") return fail("No game is being played.");
         const result = GAMES[session.type].move(session.state, playerId, payload);
-        if(session.state.finished) {
-            session.phase = "finished";
-            const userIdOf = (id) => session.players.find((player) => player.id === id)?.userId;
-            onResult(roomCode, session.players, session.state.winners.map(userIdOf).filter(Boolean));
-        }
+        settle(roomCode, session);
         return result;
+    };
+
+    // Real-time games only (the ones with a tickMs). How often to call tick, or null when nothing is running.
+    const tickMs = (roomCode) => {
+        const session = sessions.get(roomCode);
+        return session?.phase === "playing" ? GAMES[session.type].tickMs ?? null : null;
+    };
+
+    // Steady steering from a player, such as where their keeper should be. Never fails, just ignored.
+    const input = (roomCode, playerId, payload) => {
+        if(tickMs(roomCode) === null) return;
+        const session = sessions.get(roomCode);
+        GAMES[session.type].input(session.state, playerId, payload);
+    };
+
+    // Moves a real-time game on. `changed` means everyone needs the full state, not just the frame.
+    const tick = (roomCode, ms) => {
+        if(tickMs(roomCode) === null) return null;
+        const session = sessions.get(roomCode);
+        const game = GAMES[session.type];
+        const changed = game.tick(session.state, ms);
+        settle(roomCode, session);
+        return {frame: game.frame(session.state), changed};
     };
 
     // The host can call off a lobby or a running game. A finished game can be closed by anyone.
@@ -135,5 +162,5 @@ export const createGameRegistry = ({random = Math.random, onResult = () => {}} =
 
     const remove = (roomCode) => sessions.delete(roomCode);
 
-    return {open, join, leave, start, move, close, rematch, memberLeft, view, remove};
+    return {open, join, leave, start, move, input, tick, tickMs, close, rematch, memberLeft, view, remove};
 };

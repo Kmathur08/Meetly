@@ -65,6 +65,38 @@ const connectToSocket = (server) => {
         for(const member of rooms.peersOf(roomCode)) io.to(member.id).emit("scoreboard", scoreView(roomCode, member.id));
     };
 
+    // Real-time games: one timer per room while such a game is being played. Positions go out as small
+    // "game-frame" events that may be dropped on a slow connection; the next one replaces them anyway.
+    const gameLoops = new Map();
+    const runGameLoop = (roomCode) => {
+        const every = games.tickMs(roomCode);
+        if(every === null || gameLoops.has(roomCode)) return;
+        let last = performance.now();
+        const timer = setInterval(() => {
+            const now = performance.now();
+            // After a stall, carry on from where play was rather than jumping ahead.
+            const elapsed = Math.min(now - last, 100);
+            last = now;
+            let result = null;
+            try {
+                result = games.tick(roomCode, elapsed);
+            } catch(err) {
+                // An error in a timer would take the whole server down, so end just this game.
+                console.error("Game loop failed", err);
+                games.remove(roomCode);
+                broadcastGame(roomCode);
+            }
+            if(!result) {
+                clearInterval(timer);
+                gameLoops.delete(roomCode);
+                return;
+            }
+            io.to(roomCode).volatile.emit("game-frame", result.frame);
+            if(result.changed) broadcastGame(roomCode);
+        }, every);
+        gameLoops.set(roomCode, timer);
+    };
+
     io.use(async (socket, next) => {
         try {
             const session = await findSession(socket.handshake.auth?.token);
@@ -125,6 +157,7 @@ const connectToSocket = (server) => {
         const reply = (ack, payload) => typeof ack === "function" && ack(payload);
         const chatAllowed = createLimiter(10, 10000);
         const gameAllowed = createLimiter(30, 5000);
+        const inputAllowed = createLimiter(60, 1000);
         const self = () => ({id: socket.id, name: socket.data.user.name, userId: socket.data.user.id});
 
         socket.on("join-room", (roomCode, ack) => {
@@ -203,8 +236,17 @@ const connectToSocket = (server) => {
                 console.error(`Game action ${event} failed`, err);
                 result = {ok: false, error: "Something went wrong with the game."};
             }
-            if(result.ok) broadcastGame(roomCode);
+            if(result.ok) {
+                broadcastGame(roomCode);
+                runGameLoop(roomCode);
+            }
             reply(ack, result);
+        });
+
+        // Steering for real-time games: sent often, so there is no reply and no broadcast.
+        socket.on("game-input", (payload) => {
+            const roomCode = rooms.roomOf(socket.id);
+            if(roomCode !== undefined && inputAllowed()) games.input(roomCode, socket.id, payload);
         });
 
         onGameAction("game-open", (roomCode, type, options) => games.open(roomCode, self(), type, options));
